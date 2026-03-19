@@ -24,7 +24,7 @@ This toolkit solves all of that safely, with a simulation mode before executing 
 | Script | Function |
 |---|---|
 | `1_scan_duplicates.py` | Scans all your drives and detects duplicates via SHA-256 hash |
-| `2_consolidate_projects.py` | Merges same-name project folders from different backups |
+| `2_consolidate_projects.py` | Consolidates all projects into a single destination, preserving subfolder structure and resolving duplicates/versions by file content |
 | `3_generate_report.py` | Generates a visual HTML report with everything found |
 | `4_delete_duplicates.py` | Removes duplicates by sending them to the Recycle Bin (safe and reversible) |
 
@@ -167,13 +167,37 @@ Files go to the **Recycle Bin** — they are not permanently deleted.
 
 ### 5. Consolidate projects from different backups (optional)
 
-If you have `BACKUP 2024 - Project X` and `BACKUP 2025 - Project X` and want to merge them into a single `Project X` folder:
+Moves all files into a single destination folder, organized by project name and preserving internal subfolder structure:
+
+```
+BACKUP_CONSOLIDATED/
+  ProjectName/
+    01. Project/
+      file.aep
+      file_v20240312.aep    <- older version, renamed with date suffix
+    02. Render/
+      output.mp4
+```
+
+The script detects project names automatically regardless of how your folders are organized — it ignores year folders like `2024/` or `2025/` and groups files by content, not by folder name.
+
+Open `2_consolidate_projects.py` and set your destination folder:
+
+```python
+DESTINATION_ROOT = r"F:\BACKUP_CONSOLIDATED"
+```
+
+Then run it in simulation mode first:
 
 ```powershell
 python 2_consolidate_projects.py
 ```
 
-Set the destination folder inside the file before running. Also has DRY_RUN mode.
+Review the plan in the terminal — it shows every project detected, every file to be moved, and every duplicate to be deleted. When ready, set `DRY_RUN = False` and run again. Type `YES` to confirm.
+
+- Unique files are **moved** to the destination
+- Duplicate files (same content): the newest is moved, the rest go to the **Recycle Bin**
+- Different versions (same name, different content): all are moved, older ones renamed with `_vYYYYMMDD`
 
 ---
 
@@ -197,6 +221,10 @@ Normal for large collections. Files above 500 MB automatically use sampling hash
 **`python is not recognized as a command`**
 
 Python was not added to PATH during installation. Uninstall and reinstall Python, making sure to check **"Add Python to PATH"** on the first screen of the installer.
+
+**Files end up all mixed together in the destination folder**
+
+Make sure you are using the latest version of `2_consolidate_projects.py`. Older versions copied files without preserving subfolder structure. Re-download the script and run again.
 
 ---
 
